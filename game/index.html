@@ -1,0 +1,492 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Alchemist's Ledger — a card duel of chains and wells</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;overflow:hidden;background:#120a08;font-family:Georgia,'Times New Roman',serif;color:#2a1608}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 30%,#3a1d10,#120a08 70%)}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center;overflow:hidden;border-radius:18px;box-shadow:0 30px 90px #000c,inset 0 0 0 2px #c9a24d66;background:#e8d5a8}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+.parchment{position:absolute;inset:0;background:
+ radial-gradient(760px 430px at 50% 42%,#f9efd6d9,#ecd9ae 52%,#b98d4e 100%),radial-gradient(420px 720px at 0% 50%,#52100d55,transparent 70%),radial-gradient(420px 720px at 100% 50%,#52100d55,transparent 70%),
+ repeating-linear-gradient(0deg,#00000008 0 2px,transparent 2px 5px);mix-blend-mode:multiply;pointer-events:none}
+.vig{position:absolute;inset:0;box-shadow:inset 0 0 160px #2a0d04cc;pointer-events:none;z-index:3}
+.rings{position:absolute;left:50%;top:46%;width:860px;height:860px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:.5;background:repeating-radial-gradient(circle,transparent 0 118px,#9a6b1433 118px 120px,transparent 120px 178px,#7c1d1626 178px 180px)}
+.rings:before,.rings:after{content:"\2726 \263d \2600 \2646 \2647 \2726 \263d \2600";position:absolute;inset:26px;border:2px dashed #9a6b1455;border-radius:50%;color:#7c541088;font-size:26px;letter-spacing:34px;text-align:center;padding-top:14px}
+.rings:after{inset:120px;transform:rotate(24deg)}
+.card .foil{position:absolute;inset:0;border-radius:12px;background:linear-gradient(115deg,transparent 30%,#ffffff38 45%,transparent 60%);background-size:250% 100%;background-position:120% 0;transition:background-position .7s;pointer-events:none;z-index:2}
+.card:hover .foil{background-position:-60% 0}
+#chainSvg path{animation:dashmove 1.1s linear infinite}@keyframes dashmove{to{stroke-dashoffset:-22}}
+.well{position:relative;overflow:hidden}.well:before{content:"";position:absolute;inset:0;background:radial-gradient(180px 40px at 50% 0,#ffffff66,transparent 70%)}
+.slot{box-shadow:inset 0 0 34px #7c541033}.slot.ok{animation:pulseGlow 1s ease-in-out infinite alternate}
+@keyframes pulseGlow{from{box-shadow:0 0 0 3px #ffb52e66,0 0 14px #ffb52e55}to{box-shadow:0 0 0 4px #ffd76a,0 0 34px #ffb52eaa}}
+.hero .face{box-shadow:0 0 0 3px #52100d,0 0 22px #ffb52e88}
+#titleCards .card{animation:bob 3.6s ease-in-out infinite alternate}
+@keyframes bob{from{margin-top:0}to{margin-top:-12px}}
+.rail{position:absolute;top:150px;width:132px;z-index:6;text-align:center;padding:12px 8px}
+#railL{left:10px}#railR{right:10px}
+.rail h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#7c1d16}
+.rail .big{font-size:34px;font-weight:bold;color:#3d0f0d;line-height:1.1}
+.rail small{font-size:12.5px;color:#5d3418;line-height:1.3;display:block}
+#resBar{height:14px;background:#3d2410;border-radius:99px;overflow:hidden;border:1px solid #9a6b14;margin:6px 4px}
+#resFill{height:100%;background:linear-gradient(90deg,#00b8cc,#00e5ff,#ffd76a);transition:width .5s}
+#transmuteBtn{width:100%;padding:10px 2px;font-size:13.5px;letter-spacing:.02em;margin-top:6px}
+#transmuteBtn.ready{animation:pulseGlow .7s ease-in-out infinite alternate;background:linear-gradient(#b8860b,#7c5410)}
+#preview{position:absolute;left:8px;bottom:196px;z-index:15;pointer-events:none;filter:drop-shadow(0 18px 30px #0009)}
+#preview .card{width:150px;height:208px;transform:rotate(-3deg)}
+#preview .card .art{height:76px}
+.confetti{position:absolute;z-index:28;font-size:26px;pointer-events:none;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:0}}
+.screen{position:absolute;inset:0;z-index:5;display:none}.screen.on{display:block}
+h1{font-size:76px;letter-spacing:.02em;line-height:.95;color:#3d0f0d;text-transform:uppercase;text-shadow:0 2px 0 #f7ead0,0 6px 24px #7a3b1233}
+h1 .gold{color:#9a6b14}.sub{font-size:20px;font-style:italic;color:#5d3418}
+.btn{font-family:inherit;cursor:pointer;border:2px solid #6d4512;background:linear-gradient(#7c1d16,#52100d);color:#f7ead0;padding:13px 30px;border-radius:999px;font-size:19px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 6px 18px #0006,inset 0 1px 0 #ffffff55;transition:.15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}.btn.alt{background:linear-gradient(#f7ead0,#e0c48c);color:#52100d}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.panel{background:linear-gradient(160deg,#fbf0d4f2,#ecd9ae f2);background:linear-gradient(160deg,rgba(251,240,212,.96),rgba(236,217,174,.96));border:2px solid #9a6b14;border-radius:16px;box-shadow:0 14px 40px #3a1d1055,inset 0 0 0 4px #fff8}
+#titleScr{text-align:center;padding-top:38px}
+#titleScr .rule{width:520px;height:14px;margin:18px auto;background:radial-gradient(circle at center,#9a6b14 0 5px,transparent 6px),linear-gradient(90deg,transparent,#9a6b14 20% 80%,transparent) center/100% 2px no-repeat}
+#titleScr .row{display:flex;gap:16px;justify-content:center;margin-top:30px}
+#titleCards .card{height:212px;width:158px}#titleCards .card .art{height:60px}#titleCards{display:flex;justify-content:center;gap:0;margin-top:26px;height:210px}
+#titleCards .card{margin:0 -7px;transform:rotate(var(--r)) translateY(var(--y))}
+.foot{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:15px;color:#6d4512;font-style:italic}
+/* cards */
+.card{display:flex;flex-direction:column;position:relative;width:148px;height:206px;flex:none;border-radius:14px;padding:8px;cursor:pointer;user-select:none;
+ background:linear-gradient(165deg,var(--c1),var(--c2));border:3px solid #3d2410;box-shadow:0 10px 22px #0007,inset 0 0 0 2px #f7ead088,inset 0 0 24px #0005;transition:transform .16s,box-shadow .16s;color:#fff8e6}
+.card:hover{transform:translateY(-14px) scale(1.05);z-index:9;box-shadow:0 22px 34px #0009,0 0 0 3px #ffd76a}
+.card.sel{transform:translateY(-22px) scale(1.08);box-shadow:0 24px 36px #000a,0 0 0 4px #ffd76a,0 0 34px #ffb52e}
+.card.cant{filter:grayscale(.55) brightness(.75)}
+.card .cost{position:absolute;top:-10px;left:-10px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9931c 65%,#7c5410);border:2px solid #3d2410;color:#2a1608;font-size:23px;font-weight:bold;display:grid;place-items:center;z-index:3;box-shadow:0 4px 10px #0008}
+.card .nm{padding:0 14px;font-size:15.5px;font-weight:bold;line-height:1.05;text-align:center;min-height:36px;text-shadow:0 2px 4px #000a}
+.card .art{height:78px;border-radius:9px;border:2px solid #00000066;position:relative;overflow:hidden;margin:2px 0 6px}
+.card .art svg{width:100%;height:100%;display:block}
+.card .tp{text-align:center;font-size:11px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-transform:uppercase;color:#ffe9a8;font-weight:bold}
+.card .tx{font-size:12.8px;line-height:1.22;text-align:center;padding:3px 2px;color:#fff3d6;text-shadow:0 1px 2px #000}
+.card .stats{margin-top:auto;display:flex;justify-content:space-between}
+.card .st{text-shadow:0 2px 3px #000;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;font-weight:bold;border:2px solid #3d2410;box-shadow:0 3px 8px #0008}
+.card .atk{background:radial-gradient(circle at 35% 30%,#ffd9a8,#c95a1c 70%);color:#fff}
+.card .hp{background:radial-gradient(circle at 35% 30%,#ffb3a0,#a31616 70%);color:#fff}
+.card .rar{position:absolute;top:6px;right:8px;font-size:14px;color:#ffd76a;text-shadow:0 1px 3px #000}
+.card.small{width:118px;height:164px}.card.small .art{height:56px}.card.small .nm{font-size:13.5px;min-height:30px}.card.small .tx{font-size:11px}
+.card.back{background:repeating-linear-gradient(45deg,#52100d 0 12px,#6d1a12 12px 24px);display:grid;place-items:center}
+.card.back:after{content:"✦";font-size:52px;color:#ffd76a;text-shadow:0 0 18px #ffb52e}
+.el-ember{--c1:#8f2d12;--c2:#4a1408}.el-tide{--c1:#14586e;--c2:#082c3d}.el-thorn{--c1:#2f6b2a;--c2:#123d14}.el-void{--c1:#4b2a7a;--c2:#21103d}.el-gold{--c1:#9a6b14;--c2:#543a08}
+/* battle */
+#battleScr{padding:10px 14px}
+#topbar{display:flex;align-items:center;gap:14px;height:56px}
+.hero{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px}
+.hero .face{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:27px;border:3px solid #9a6b14;background:radial-gradient(circle at 35% 30%,#ffe9a8,#b07a1e)}
+.hero b{font-size:18px;color:#3d0f0d}.hero .hpbar{width:150px;height:14px;background:#3d2410;border-radius:99px;overflow:hidden;border:1px solid #9a6b14}
+.hero .hpfill{height:100%;background:linear-gradient(90deg,#a31616,#e0552e,#ffb52e);transition:width .5s}
+.hero .hpnum{font-size:19px;font-weight:bold;color:#7c1d16}
+#oppHand{display:flex;gap:6px;margin-left:auto;margin-right:56px}
+#oppHand .card{width:52px;height:72px;border-radius:8px}#oppHand .card.back:after{font-size:24px}
+#board{position:relative;margin-top:2px}
+.rowlab{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#6d4512;font-weight:bold;text-align:center}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:4px 150px}
+.slot{height:134px;border-radius:16px;border:2px dashed #9a6b1488;background:radial-gradient(ellipse at center,#fff6 0,#0000 70%);display:grid;place-items:center;position:relative}
+.slot.foe{background:radial-gradient(ellipse at center,#7c1d1622,#0000 72%)}
+.slot.ok{border-color:#ffb52e;box-shadow:0 0 0 3px #ffb52e88,0 0 26px #ffb52e66;cursor:pointer}
+.slot .card{width:116px;height:130px}.slot .card .tp{font-size:9.5px}.slot .card .art{height:42px}.slot .card .tx{display:none}.slot .card .nm{font-size:14px;min-height:30px}.slot .card .tx{font-size:11px}
+.slot .card:hover{transform:scale(1.06)}
+.wells{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:2px 150px}
+.well{text-align:center;font-size:15px;font-weight:bold;color:#fff8e6;padding:5px;border-radius:99px;border:2px solid #3d2410;box-shadow:0 4px 12px #0005}
+.well small{display:block;font-size:11.5px;font-weight:normal;opacity:.92}
+#chainSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#midbar{display:flex;align-items:center;gap:14px;padding:6px 6px 0}
+#essence{font-size:19px;font-weight:bold;color:#3d0f0d}
+.pips span{display:inline-block;width:20px;height:20px;margin-right:3px;border-radius:50%;border:2px solid #6d4512;background:#0002;vertical-align:-4px}
+.pips span.on{background:radial-gradient(circle at 35% 30%,#ffe9a8,#e09a1c);box-shadow:0 0 10px #ffb52e}
+#log{flex:1;height:46px;overflow:hidden;font-size:14.5px;line-height:1.25;font-style:italic;color:#5d3418;padding:6px 14px}
+#hand{display:flex;justify-content:center;align-items:flex-start;height:158px;padding-top:16px}#hand .card{width:128px;height:150px}#hand .card .art{height:50px}#hand .card .tx{font-size:12.5px}
+#hand .card{margin:0 1px;transform:rotate(var(--r))}
+#hand .card:hover,#hand .card.sel{transform:rotate(0) translateY(-26px) scale(1.07)}
+#turnBanner{position:absolute;inset:0;display:grid;place-items:center;z-index:20;pointer-events:none;opacity:0;transition:.3s}
+#turnBanner b{font-size:64px;color:#f7ead0;text-transform:uppercase;letter-spacing:.08em;text-shadow:0 4px 30px #000,0 0 60px #ffb52e;background:#52100dcc;padding:14px 54px;border-radius:16px;border:3px solid #c9a24d}
+#turnBanner.on{opacity:1}
+.dmg{position:absolute;z-index:30;font-size:40px;font-weight:bold;color:#ffdf6a;text-shadow:0 2px 0 #7c1d16,0 4px 14px #000;pointer-events:none;animation:floatUp 1s forwards}
+@keyframes floatUp{to{transform:translateY(-64px) scale(1.25);opacity:0}}
+.shake{animation:shk .4s}@keyframes shk{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.lunge{animation:lun .45s}@keyframes lun{40%{transform:translateY(-26px) scale(1.1)}}
+.lungeF{animation:lunF .45s}@keyframes lunF{40%{transform:translateY(26px) scale(1.1)}}
+/* overlays / other screens */
+.centerBox{position:absolute;inset:0;display:grid;place-items:center;z-index:8}
+.bigCard{width:880px;padding:34px 44px;text-align:center}
+.bigCard h2{font-size:54px;text-transform:uppercase;color:#3d0f0d;line-height:1}
+.bigCard p{font-size:18px;line-height:1.45;margin:14px 0;color:#4a2c10}
+#draftRow{display:flex;gap:26px;justify-content:center;margin:22px 0}
+#draftRow .card{width:196px;height:270px;box-shadow:0 24px 44px #000a,0 0 44px #ffb52e88,0 34px 24px -18px #7c5410}#draftRow .card .art{height:96px}
+.mapNodes{display:flex;gap:22px;justify-content:center;margin:30px 0}
+.node{width:190px;padding:18px 12px;text-align:center;border-radius:16px}
+.node .face{font-size:52px}.node b{display:block;font-size:20px;color:#3d0f0d;margin:6px 0}.node small{font-size:14px;color:#5d3418;line-height:1.3;display:block}
+.node.done{outline:3px solid #2f6b2a}.node.lock{opacity:.45;filter:grayscale(.7)}
+.kbd{background:#3d2410;color:#f7ead0;border-radius:6px;padding:1px 8px;font-size:14px}
+#toast{position:absolute;left:50%;bottom:216px;transform:translateX(-50%);z-index:25;background:#2a1608e6;color:#ffe9a8;padding:10px 24px;border-radius:99px;font-size:17px;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1}
+#muteBtn{position:absolute;top:12px;right:14px;z-index:40;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px}
+.howGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px;text-align:left;font-size:16.5px;line-height:1.4;margin:16px 0}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div id="wrap"><div id="stage">
+<canvas id="bg" width="1280" height="720"></canvas><div class="parchment"></div><div class="rings"></div><div class="vig"></div>
+<button id="muteBtn" class="btn alt" title="Sound on/off">♪</button>
+
+<section id="titleScr" class="screen on"><div style="position:absolute;left:36px;bottom:70px;font-size:190px;opacity:.28;filter:drop-shadow(0 18px 24px #0007)">⚗️</div><div style="position:absolute;right:36px;bottom:70px;font-size:190px;opacity:.28;filter:drop-shadow(0 18px 24px #0007)">🧪</div><div style="position:absolute;left:120px;top:90px;font-size:54px;opacity:.35">☽</div><div style="position:absolute;right:120px;top:90px;font-size:54px;opacity:.35">☀</div>
+ <div class="sub">✦ a card duel of chains, wells &amp; bottled storms ✦</div>
+ <h1>The Alchemist's<br><span class="gold">Ledger</span></h1><div class="rule"></div>
+ <div class="sub">Out-brew five rival alchemists. Chain your reagents, claim the wells,<br>and drain their Alembic Purity to zero.</div>
+ <div id="titleCards"></div>
+ <div class="row"><button class="btn" id="playBtn">▶ Begin the Duel</button><button class="btn alt" id="howBtn">How to Play</button><button class="btn alt" id="codexBtn">Codex</button></div>
+ <div class="foot">Mouse or keys 1–7 · Enter · E &nbsp;·&nbsp; fully offline, one file &nbsp;·&nbsp; progress saved on this device</div>
+</section>
+
+<section id="battleScr" class="screen">
+ <div id="topbar">
+  <div class="hero panel"><div class="face" id="foeFace">🦉</div><div><b id="foeName">Rival</b> <small style="color:#7c1d16;font-weight:bold">Alembic Purity</small><div class="hpbar"><div class="hpfill" id="foeHpFill"></div></div></div><span class="hpnum" id="foeHp">30</span><span id="foeDeck" title="cards left"></span></div>
+  <div id="oppHand"></div>
+ </div>
+ <div id="board">
+  <svg id="chainSvg"></svg>
+  <div class="rowlab">— rival's bench —</div>
+  <div class="lanes" id="foeLanes"></div>
+  <div class="wells" id="wells"></div>
+  <div class="lanes" id="myLanes"></div>
+  <div class="rowlab">— your bench · click a glowing lane to place —</div>
+ </div>
+ <div id="midbar">
+  <div class="hero panel"><div class="face">🧪</div><div><b>You, the Ledger-Keeper</b> <small style="color:#7c1d16;font-weight:bold">Alembic Purity</small><div class="hpbar"><div class="hpfill" id="myHpFill"></div></div></div><span class="hpnum" id="myHp">30</span></div>
+  <div id="essence">Essence <span class="pips" id="pips"></span> <span id="essNum"></span></div>
+  <div id="log" class="panel"></div>
+  <button class="btn" id="endBtn" aria-label="End turn">End Turn ⏎</button>
+ </div>
+ <div id="hand"></div>
+ <div class="rail panel" id="railL"><h3>Your Deck</h3><div class="big" id="myDeckN">24</div><small>cards remain<br><span id="graveN">⚰ 0 shattered</span></small><h3 style="margin-top:10px">Ledger Event</h3><small id="eventTxt">Turn 3: the wells stir…</small></div>
+ <div class="rail panel" id="railR"><h3>✦ Resonance</h3><div id="resBar"><div id="resFill" style="width:0%"></div></div><small id="resTxt">Chain strikes &amp; shatters charge it</small><button class="btn" id="transmuteBtn" disabled>⚗ Transmute</button><small>Full: 4 dmg to rival bench, heal 4</small></div>
+ <div id="preview"></div>
+</section>
+
+<section id="overScr" class="screen"><div class="centerBox"><div class="bigCard panel" id="overBox"></div></div></section>
+<div id="turnBanner"><b id="turnTxt">Your Turn</b></div><div id="toast"></div>
+</div></div>
+<script>
+'use strict';
+/* ============ seeded rng / helpers ============ */
+const qs=new URLSearchParams(location.search);
+let seed=(parseInt(qs.get('seed')||'7',10)||7)>>>0;
+const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const ri=n=>Math.floor(rnd()*n), pick=a=>a[ri(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+/* ============ sound (synth, no files) ============ */
+let AC=null,muted=false;
+function tone(f,d=.15,type='sine',g=.12,slide=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),AC.currentTime+d);v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={play:()=>{tone(520,.12,'triangle',.14,260);tone(780,.18,'sine',.08,200)},hit:()=>tone(140,.2,'sawtooth',.14,-70),hurt:()=>tone(220,.25,'square',.1,-120),draw:()=>tone(880,.07,'sine',.05,300),win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.35,'triangle',.14),i*140)),lose:()=>[392,330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.4,'triangle',.12),i*170)),chain:()=>{tone(1175,.2,'sine',.1);tone(1568,.3,'sine',.08)}};
+$('#muteBtn').onclick=e=>{muted=!muted;e.target.textContent=muted?'✕':'♪';e.target.title=muted?'Sound off':'Sound on'};
+/* ============ background particles ============ */
+const bg=$('#bg').getContext('2d');let motes=Array.from({length:70},()=>({x:rnd()*1280,y:rnd()*720,r:1+rnd()*3,s:.15+rnd()*.5,h:rnd()}));
+(function loop(){bg.clearRect(0,0,1280,720);for(const m of motes){m.y-=m.s;m.x+=Math.sin(m.y*.01)*.3;if(m.y<-6){m.y=726;m.x=rnd()*1280}bg.beginPath();bg.arc(m.x,m.y,m.r,0,7);bg.fillStyle=m.h>.6?'rgba(255,183,46,.5)':'rgba(124,29,22,.28)';bg.fill()}requestAnimationFrame(loop)})();
+/* ============ card pool (original) ============ */
+/* type: C creature atk/hp, S spell. kw: guard, swift, drain, thorns, surge(draw), blast n, heal n, buff, freeze */
+const POOL=[
+['Cinder Imp','ember',1,2,1,'swift','Swift — strikes the turn it lands.'],
+['Ember Hound','ember',2,3,2,'','Loyal. Mostly. Singed eyebrows aside.'],
+['Kiln Golem','ember',4,5,6,'guard','Guard — rivals must strike it first in its lane.'],
+['Phoenix Ledger','ember',6,7,5,'drain','Drain — its damage restores your Purity.'],
+['Spark Sprite','ember',1,1,2,'surge','On landing: draw a card.'],
+['Magma Tortoise','ember',5,4,8,'thorns','Thorns — attackers take 2 back.'],
+['Tide Serpent','tide',3,4,4,'','It hums in a key only drowned bells know.'],
+['Mist Duelist','tide',2,3,3,'swift','Swift — strikes the turn it lands.'],
+['Coral Bastion','tide',3,2,7,'guard','Guard — rivals must strike it first in its lane.'],
+['Moon Jelly','tide',2,2,4,'drain','Drain — its damage restores your Purity.'],
+['Storm Kettle','tide',4,5,4,'surge','On landing: draw a card.'],
+['Thorn Dryad','thorn',2,3,3,'thorns','Thorns — attackers take 2 back.'],
+['Bramble Bear','thorn',4,5,5,'','Hibernates through arguments. Wins them anyway.'],
+['Root Warden','thorn',3,3,6,'guard','Guard — rivals must strike it first in its lane.'],
+['Honey Badger Sage','thorn',3,4,3,'swift','Swift — strikes the turn it lands.'],
+['Elder Treant','thorn',7,8,9,'drain','Drain — its damage restores your Purity.'],
+['Void Moth','void',2,3,2,'drain','Drain — its damage restores your Purity.'],
+['Gloom Alchemist','void',3,4,3,'surge','On landing: draw a card.'],
+['Umbral Knight','void',5,6,5,'guard','Guard — rivals must strike it first in its lane.'],
+['Starless Wyrm','void',8,9,8,'','It ate a constellation once. Still hungry.'],
+['Clockwork Owl','gold',2,2,3,'surge','On landing: draw a card.'],
+['Gilded Fox','gold',3,4,3,'swift','Swift — strikes the turn it lands.'],
+['Vault Sentinel','gold',4,3,7,'guard','Guard — rivals must strike it first in its lane.'],
+['Sunforge Titan','gold',7,8,7,'thorns','Thorns — attackers take 2 back.'],
+['Bottled Lightning','ember',2,0,0,'blast3','Spell — deal 3 damage to any rival creature or rival.'],
+['Acid Rain','tide',3,0,0,'blastAll2','Spell — deal 2 damage to every rival creature.'],
+['Verdant Blessing','thorn',2,0,0,'heal6','Spell — restore 6 Purity.'],
+['Transmute','gold',1,0,0,'draw2','Spell — draw 2 cards.'],
+['Freeze the Ledger','void',3,0,0,'freeze','Spell — rival bench cannot strike next turn.'],
+['Growth Elixir','thorn',2,0,0,'buff','Spell — your bench gains +2/+2.'],
+['Meteor Ink','void',5,0,0,'blast6','Spell — deal 6 damage to any rival creature or rival.'],
+['Second Sunrise','gold',4,0,0,'heal10draw','Spell — restore 10 Purity, draw 1.'],
+].map((a,i)=>({id:i,name:a[0],el:a[1],cost:a[2],atk:a[3],hp:a[4],kw:a[5],text:a[6],spell:a[3]===0,rar:a[2]>=6?'★★★':a[2]>=4?'★★':'★'}));
+const ELICON={ember:'🔥',tide:'🌊',thorn:'🌿',void:'🌑',gold:'☀️'};
+const ELNAME={ember:'Ember',tide:'Tide',thorn:'Thorn',void:'Void',gold:'Gilt'};
+function artSVG(c){const hues={ember:['#ffb52e','#c93a12','#52100d'],tide:['#9fe8ff','#1c7ea6','#082c3d'],thorn:['#d8ffb0','#4da33a','#123d14'],void:['#d9b0ff','#6d3ab0','#21103d'],gold:['#ffe9a8','#e09a1c','#543a08']}[c.el];
+ const glyph={ember:'M50 12 C62 34 78 42 74 64 C70 84 56 92 50 92 C44 92 30 84 26 64 C22 42 38 34 50 12Z',tide:'M8 62 Q26 40 44 62 T80 62 T116 62 L116 92 L8 92Z M62 10 a16 16 0 1 0 0.1 0',thorn:'M62 92 C62 58 62 34 62 14 M62 44 C44 44 32 32 30 16 C48 18 60 28 62 44 M62 60 C80 60 92 48 94 32 C76 34 64 44 62 60',void:'M78 12 a38 38 0 1 0 22 62 a30 30 0 1 1 -22 -62Z',gold:'M62 12 L72 42 L104 42 L78 60 L88 92 L62 72 L36 92 L46 60 L20 42 L52 42Z'}[c.el];
+ const EM={'Cinder Imp':'👺','Ember Hound':'🐺','Kiln Golem':'🗿','Phoenix Ledger':'🦅','Spark Sprite':'🧚','Magma Tortoise':'🐢','Tide Serpent':'🐍','Mist Duelist':'🤺','Coral Bastion':'🪸','Moon Jelly':'🪼','Storm Kettle':'🫖','Thorn Dryad':'🧝','Bramble Bear':'🐻','Root Warden':'🌳','Honey Badger Sage':'🦡','Elder Treant':'🌲','Void Moth':'🦋','Gloom Alchemist':'🧙','Umbral Knight':'♞','Starless Wyrm':'🐉','Clockwork Owl':'🦉','Gilded Fox':'🦊','Vault Sentinel':'🛡️','Sunforge Titan':'🌞'};const em=EM[c.name]||ELICON[c.el];return `<svg viewBox="0 0 124 104" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hues[0]}"/><stop offset=".55" stop-color="${hues[1]}"/><stop offset="1" stop-color="${hues[2]}"/></linearGradient></defs><rect width="124" height="104" fill="url(#g${c.id})"/><circle cx="20" cy="18" r="3" fill="#fff9"/><circle cx="104" cy="26" r="2.4" fill="#fff9"/><circle cx="92" cy="12" r="1.8" fill="#fff9"/><path d="${glyph}" fill="#fff3d6" fill-opacity=".88" stroke="#2a1608" stroke-opacity=".35" stroke-width="2"/><circle cx="62" cy="52" r="34" fill="#fff3d6" fill-opacity=".35"/><circle cx="62" cy="52" r="34" fill="none" stroke="#ffd76a" stroke-opacity=".7" stroke-width="2" stroke-dasharray="4 5"/><ellipse cx="62" cy="98" rx="52" ry="7" fill="#000" fill-opacity=".4"/><rect width="124" height="104" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="10"/><g stroke="#fff3d6" stroke-opacity=".35" stroke-width="5"><path d="M62 52 L8 6"/><path d="M62 52 L116 6"/><path d="M62 52 L62 0"/><path d="M62 52 L4 96"/><path d="M62 52 L120 96"/></g><text x="62" y="76" text-anchor="middle" font-size="64" style="filter:drop-shadow(0 5px 5px rgba(0,0,0,.65))">${em}</text></svg>`}
+let uid=1;
+function inst(def){return{...def,uid:uid++,curHp:def.hp,curAtk:def.atk,sick:!def.spell&&def.kw!=='swift',frozen:false}}
+function cardEl(c,opts={}){const d=el('div','card el-'+c.el+(opts.small?' small':''));d.dataset.uid=c.uid;
+ d.innerHTML=`<div class="foil"></div><div class="cost">${c.cost}</div><div class="rar">${c.rar}</div><div class="nm">${ELICON[c.el]} ${c.name}</div><div class="art">${artSVG(c)}</div><div class="tp">${ELNAME[c.el]} ${c.spell?'· Spell':'· Reagent'}${c.kw&&!c.spell?' · '+c.kw:''}</div><div class="tx">${c.text}</div>`+(c.spell?'':`<div class="stats"><span class="st atk" title="Attack">⚔${c.curAtk??c.atk}</span><span class="st hp" title="Health">♥${c.curHp??c.hp}</span></div>`);
+ return d}
+/* ============ campaign / rivals ============ */
+const RIVALS=[
+{name:'Pippa the Fizz-Keeper',face:'🦉',hp:24,deckBias:'tide',line:'Mind the bubbles, dear. They bite.',diff:1},
+{name:'Brother Bramble',face:'🦡',hp:28,deckBias:'thorn',line:'The garden always collects its debts.',diff:2},
+{name:'Madame Kiln',face:'🦊',hp:34,deckBias:'ember',line:'I have baked better duelists than you.',diff:3},
+{name:'The Gilt Auditor',face:'🦁',hp:40,deckBias:'gold',line:'Your ledger does not balance. Yet.',diff:4},
+{name:'Mother Void',face:'🦇',hp:48,deckBias:'void',line:'Every chain ends in my dark.',diff:5}];
+const WELLS=[{el:'ember',name:'🔥 Ember Well',desc:'+1 ⚔ to reagents here',color:'#8f2d12'},{el:'tide',name:'🌊 Tide Well',desc:'owner restores 1 Purity / turn',color:'#14586e'},{el:'thorn',name:'🌿 Thorn Well',desc:'+1 ♥ to reagents here',color:'#2f6b2a'}];
+let save={unlocked:0,wins:0,deck:null,feats:{}};
+try{save={...save,...JSON.parse(localStorage.getItem('ledger-save')||'{}')}}catch(e){}
+const persist=()=>{try{localStorage.setItem('ledger-save',JSON.stringify(save))}catch(e){}};
+function starterDeck(){const ids=[0,1,4,6,7,9,11,12,14,16,17,20,21,2,8,13,18,22,24,25,26,27,28,29];return ids.map(i=>inst(POOL[i]))}
+function rivalDeck(r){const pool=POOL.filter(c=>r.diff>=4?(c.el===r.deckBias||c.cost>=3):(c.el===r.deckBias||c.cost<=3));const d=[];for(let i=0;i<24;i++)d.push(inst(pick(pool)));return shuffle(d)}
+/* ============ battle state ============ */
+let G=null;
+function newBattle(rivalIdx){
+ const r=RIVALS[rivalIdx];
+ G={rivalIdx,r,turn:1,phase:'player',myHp:30,foeHp:r.hp,maxEss:1,ess:1,
+  myDeck:shuffle(save.deck?save.deck.map(id=>inst(POOL[id])):starterDeck()),
+  foeDeck:rivalDeck(r),hand:[],foeHand:[],myLanes:[null,null,null],foeLanes:[null,null,null],
+  sel:null,foeFrozen:false,over:false,log:[],res:0,grave:0,eventDone:{}};
+ for(let i=0;i<4;i++){drawCard(true);drawCard(false)}
+ let cheap=G.hand.filter(c=>c.cost<=3).length,guardSwap=0;
+ while(cheap<2&&guardSwap++<10){const hi=G.hand.findIndex(c=>c.cost>3);const di=G.myDeck.findIndex(c=>c.cost<=3);if(hi<0||di<0)break;[G.hand[hi],G.myDeck[di]]=[G.myDeck[di],G.hand[hi]];cheap=G.hand.filter(c=>c.cost<=3).length}
+ log(`⚗️ ${r.name}: “${r.line}”`);log('Your move — click a card, then a glowing lane. Chain same-element neighbours for +1 ⚔.');
+ show('battleScr');render();banner('Your Turn');
+}
+function drawCard(mine){const d=mine?G.myDeck:G.foeDeck,h=mine?G.hand:G.foeHand;
+ if(!d.length){damageHero(mine,2,'deck fatigue');return}
+ if(h.length>=7){d.pop();if(mine)toast('Hand full — a card fizzled away!');return}
+ h.push(d.pop());if(mine)sfx.draw()}
+function feat(k,m){if(!save.feats[k]){save.feats[k]=1;persist();toast('🏅 Ledger Feat: '+m)}}
+function log(m){G.log.unshift(m);G.log=G.log.slice(0,3);const l=$('#log');if(l)l.innerHTML=G.log.join('<br>')}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function banner(m){$('#turnTxt').textContent=m;$('#turnBanner').classList.add('on');setTimeout(()=>$('#turnBanner').classList.remove('on'),950)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+/* chain bonus: adjacent friendly same element */
+function chainBonus(lanes,i){const c=lanes[i];if(!c)return 0;let b=0;for(const j of[i-1,i+1])if(lanes[j]&&lanes[j].el===c.el)b++;return b}
+function effAtk(lanes,i){const c=lanes[i];return c?c.curAtk+chainBonus(lanes,i)+(i===0?1:0):0} /* ember well lane0 +1 */
+function damageHero(mine,n,why){if(G.over)return;if(mine)G.myHp-=n;else G.foeHp-=n;
+ floatText(mine?'#myHp':'#foeHp','-'+n);sfx.hurt();render();checkEnd()}
+function checkEnd(){if(G.over)return true;
+ if(G.foeHp<=0){G.over=true;feat('win','First rival out-brewed!');if(G.myHp>=25)feat('flawless','Near-flawless duel!');setTimeout(()=>endScreen(true),FAST?0:700);return true}
+ if(G.myHp<=0){G.over=true;setTimeout(()=>endScreen(false),FAST?0:700);return true}return false}
+function floatText(sel,txt){const a=$(sel);if(!a)return;const r=a.getBoundingClientRect(),st=$('#stage').getBoundingClientRect(),sc=st.width/1280;
+ const d=el('div','dmg',txt);d.style.left=((r.left-st.left)/sc)+'px';d.style.top=((r.top-st.top)/sc-10)+'px';$('#stage').appendChild(d);setTimeout(()=>d.remove(),1000)}
+/* ============ rendering ============ */
+function render(){if(!G)return;
+ $('#foeFace').textContent=G.r.face;$('#foeName').textContent=G.r.name;
+ $('#foeHp').textContent=Math.max(0,G.foeHp);$('#myHp').textContent=Math.max(0,G.myHp);
+ $('#foeHpFill').style.width=clamp(G.foeHp/G.r.hp*100,0,100)+'%';
+ $('#myHpFill').style.width=clamp(G.myHp/30*100,0,100)+'%';
+ $('#foeDeck').textContent='🂠 '+G.foeDeck.length;
+ const oh=$('#oppHand');oh.innerHTML='';G.foeHand.forEach(()=>oh.appendChild(el('div','card back')));
+ renderLanes($('#foeLanes'),G.foeLanes,true);renderLanes($('#myLanes'),G.myLanes,false);
+ const w=$('#wells');w.innerHTML='';WELLS.forEach(x=>{const d=el('div','well',`${x.name}<small>${x.desc}</small>`);d.style.background=`linear-gradient(${x.color},#2a1608)`;w.appendChild(d)});
+ $('#pips').innerHTML=Array.from({length:G.maxEss},(_,i)=>`<span class="${i<G.ess?'on':''}"></span>`).join('');
+ $('#essNum').textContent=`${G.ess}/${G.maxEss} · Turn ${G.turn}`;
+ const hand=$('#hand');hand.innerHTML='';
+ G.hand.forEach((c,i)=>{const d=cardEl(c);d.style.setProperty('--r',((i-(G.hand.length-1)/2)*3.2)+'deg');
+  if(c.cost>G.ess||G.phase!=='player')d.classList.add('cant');
+  if(G.sel===c.uid)d.classList.add('sel');
+  d.title=`${c.name} — cost ${c.cost}`;d.onclick=()=>selectCard(c);hand.appendChild(d)});
+ $('#endBtn').disabled=G.phase!=='player'||G.over;
+ $('#myDeckN').textContent=G.myDeck.length;$('#graveN').textContent='⚰ '+G.grave+' shattered';
+ $('#resFill').style.width=(G.res/6*100)+'%';
+ const tb=$('#transmuteBtn');tb.disabled=!(G.res>=6&&G.phase==='player'&&!G.over);tb.classList.toggle('ready',!tb.disabled);
+ $('#resTxt').textContent=G.res>=6?'✦ FULL — unleash it!':'Resonance '+G.res+'/6 · chain strikes & shatters charge it';
+
+ requestAnimationFrame(drawChains);
+}
+function renderLanes(box,lanes,foe){box.innerHTML='';
+ lanes.forEach((c,i)=>{const s=el('div','slot'+(foe?' foe':''));s.dataset.lane=i;s.dataset.foe=foe?'1':'';
+  const selCard=G.hand.find(x=>x.uid===G.sel);
+  if(!foe&&G.phase==='player'&&selCard&&!selCard.spell&&!c)s.classList.add('ok');
+  if(foe&&G.phase==='player'&&selCard&&selCard.spell&&c)s.classList.add('ok');
+  if(c){const d=cardEl(c);const ea=effAtk(lanes,i);
+   d.querySelector('.atk').textContent='⚔'+ea;
+   if(chainBonus(lanes,i)>0)d.style.boxShadow='0 10px 22px #0007,0 0 0 3px #ffd76a,0 0 26px #ffb52e';
+   if(c.sick)d.style.filter='saturate(.55)';
+   d.title=`${c.name} ⚔${ea} ♥${c.curHp}${c.sick?' (resting)':''}`;
+   d.onclick=()=>laneCardClicked(foe,i);s.appendChild(d)}
+  else s.innerHTML=`<div style="font-size:34px;opacity:.35">${ELICON[WELLS[i].el]}</div>`;
+  s.onclick=e=>{if(e.target===s||e.target.parentNode===s)placeAt(i)};
+  box.appendChild(s)})}
+function drawChains(){const svg=$('#chainSvg'),board=$('#board');if(!board.offsetParent)return;
+ const br=board.getBoundingClientRect(),sc=br.width/1280;let paths='';
+ const link=(lanes,boxId)=>{const slots=[...document.querySelectorAll(boxId+' .slot')];
+  for(let i=0;i<2;i++)if(lanes[i]&&lanes[i+1]&&lanes[i].el===lanes[i+1].el){
+   const a=slots[i].getBoundingClientRect(),b=slots[i+1].getBoundingClientRect();
+   const x1=(a.left+a.width/2-br.left)/sc,y1=(a.top+a.height/2-br.top)/sc,x2=(b.left+b.width/2-br.left)/sc,y2=(b.top+b.height/2-br.top)/sc;
+   paths+=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${y1-46} ${x2} ${y2}" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="M${x1} ${y1} Q${(x1+x2)/2} ${y1-46} ${x2} ${y2}" fill="none" stroke="#00c8e0" stroke-width="8" filter="drop-shadow(0 0 7px #00e5ff)" stroke-linecap="round" stroke-dasharray="1 10" opacity=".95"/><circle cx="${(x1+x2)/2}" cy="${y1-30}" r="9" fill="#00e5ff" stroke="#005b66" stroke-width="2"/><text x="${(x1+x2)/2}" y="${y1-25}" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a1608">+1</text>`}};
+ link(G.myLanes,'#myLanes');link(G.foeLanes,'#foeLanes');
+ svg.setAttribute('viewBox',`0 0 ${br.width/sc} ${br.height/sc}`);svg.innerHTML=paths}
+/* ============ player actions ============ */
+function selectCard(c){if(G.phase!=='player'||G.over)return;
+ if(c.cost>G.ess){toast(`Need ${c.cost} Essence — you have ${G.ess}.`);tone(180,.15,'square',.08);return}
+ if(c.spell&&(c.kw==='blast3'||c.kw==='blast6')){G.sel=G.sel===c.uid?null:c.uid;toast('Choose a target: click a rival reagent, or the rival\'s portrait for direct damage.');render();return}
+ if(c.spell){castSpell(c,true);return}
+ G.sel=G.sel===c.uid?null:c.uid;tone(660,.07,'sine',.06);render()}
+function placeAt(i){const c=G.hand.find(x=>x.uid===G.sel);if(!c||c.spell)return;
+ if(G.myLanes[i]){toast('That lane is occupied.');return}
+ G.hand=G.hand.filter(x=>x.uid!==c.uid);G.ess-=c.cost;
+ if(i===2)c.curHp+=1; /* thorn well */
+ G.myLanes[i]=c;G.sel=null;sfx.play();
+ log(`You placed ${ELICON[c.el]} <b>${c.name}</b> at the ${WELLS[i].name}.`);
+ if(chainBonus(G.myLanes,i)>0){G.res=Math.min(6,G.res+1);sfx.chain();feat('chain','✦ First Chain forged!');log('✦ <b>Chain!</b> Same-element neighbours grant +1 ⚔ each.')}
+ if(c.kw==='surge'){drawCard(true);log(`${c.name} fizzes — you draw a card.`)}
+ render()}
+function laneCardClicked(foe,i){const c=G.hand.find(x=>x.uid===G.sel);
+ if(foe&&c&&c.spell){castSpell(c,true,i);return}
+ if(!foe)placeAt(i)}
+function castSpell(c,mine,targetLane){const lanes=mine?G.foeLanes:G.myLanes;
+ const spend=()=>{if(mine){G.hand=G.hand.filter(x=>x.uid!==c.uid);G.ess-=c.cost}else{G.foeHand=G.foeHand.filter(x=>x.uid!==c.uid)}};
+ spend();sfx.play();log(`${mine?'You cast':'Rival casts'} ${ELICON[c.el]} <b>${c.name}</b>.`);
+ const hurt=(lane,n)=>{const t=lanes[lane];if(!t)return;t.curHp-=n;floatText(`${mine?'#foeLanes':'#myLanes'} .slot:nth-child(${lane+1})`,'-'+n);if(t.curHp<=0){log(`💥 ${t.name} shatters!`);lanes[lane]=null;G.grave++;if(mine)G.res=Math.min(6,G.res+1)}};
+ switch(c.kw){
+  case 'blast3':case 'blast6':{const n=c.kw==='blast3'?3:6;const idx=(targetLane!=null&&lanes[targetLane])?targetLane:lanes.findIndex(x=>x);
+   if(targetLane===null&&!mine&&(G.myHp<=n||!lanes.some(x=>x)))damageHero(true,n,c.name);else if(idx>=0)hurt(idx,n);else damageHero(!mine,n,c.name);break}
+  case 'blastAll2':[0,1,2].forEach(i=>hurt(i,2));break;
+  case 'heal6':mine?G.myHp=Math.min(30,G.myHp+6):G.foeHp=Math.min(G.r.hp,G.foeHp+6);break;
+  case 'heal10draw':mine?G.myHp=Math.min(30,G.myHp+10):G.foeHp=Math.min(G.r.hp,G.foeHp+10);drawCard(mine);break;
+  case 'draw2':drawCard(mine);drawCard(mine);break;
+  case 'freeze':if(mine)G.foeFrozen=true;else G.myLanes.forEach(x=>x&&(x.frozen=true));break;
+  case 'buff':(mine?G.myLanes:G.foeLanes).forEach(x=>{if(x){x.curAtk+=2;x.curHp+=2}});break;
+ }
+ G.sel=null;render();checkEnd()}
+function strikePhase(mine){const atkL=mine?G.myLanes:G.foeLanes,defL=mine?G.foeLanes:G.myLanes;
+ const order=[0,1,2];
+ return new Promise(res=>{let k=0;
+  const step=()=>{if(k>=3||checkEnd())return res();
+   const i=order[k++],c=atkL[i];
+   if(!c||c.sick||c.frozen){if(c)c.frozen=false;return step()}
+   const guardIdx=defL.findIndex(x=>x&&x.kw==='guard');
+   const target=defL[i]?i:(guardIdx>=0?guardIdx:-1);
+   const dmg=effAtk(atkL,i);if(mine&&chainBonus(atkL,i)>0)G.res=Math.min(6,G.res+1);
+   const slotEl=document.querySelector(`${mine?'#myLanes':'#foeLanes'} .slot:nth-child(${i+1}) .card`);
+   if(slotEl)slotEl.classList.add(mine?'lunge':'lungeF');
+   sfx.hit();
+   setTimeout(()=>{if(target>=0){const t=defL[target];t.curHp-=dmg;
+      floatText(`${mine?'#foeLanes':'#myLanes'} .slot:nth-child(${target+1})`,'-'+dmg);
+      log(`${c.name} strikes ${t.name} for ${dmg}.`);
+      if(t.kw==='thorns'){c.curHp-=2;log(`🌿 Thorns bite ${c.name} for 2.`)}
+      if(t.curHp<=0){log(`💥 ${t.name} shatters!`);defL[target]=null;G.grave++;if(mine)G.res=Math.min(6,G.res+1)}
+      if(c.curHp<=0){log(`💥 ${c.name} shatters!`);atkL[i]=null;G.grave++}
+     }else{log(`${c.name} strikes ${mine?G.r.name:'you'} for ${dmg}!`);damageHero(!mine,dmg,c.name)}
+    if(c.kw==='drain'&&atkL[i]){if(mine)G.myHp=Math.min(30,G.myHp+dmg);else G.foeHp=Math.min(G.r.hp,G.foeHp+dmg);log(`🩸 Drain restores ${dmg} Purity.`)}
+    render();setTimeout(step,FAST?0:420)},FAST?0:300)};
+  step()})}
+async function endTurn(){if(G.phase!=='player'||G.over)return;G.phase='strike';G.sel=null;render();
+ await strikePhase(true);if(checkEnd())return;
+ /* tide well */
+ if(G.myLanes[1])G.myHp=Math.min(30,G.myHp+1);
+ G.phase='foe';banner(G.r.name);render();await wait(650);
+ await aiTurn();if(checkEnd())return;
+ await strikePhase(false);if(checkEnd())return;
+ if(G.foeLanes[1])G.foeHp=Math.min(G.r.hp,G.foeHp+1);
+ G.turn++;if(G.turn>=9){const burn=G.turn-8;log(`🔥 The Ledger burns! Both alchemists lose ${burn} Purity.`);G.myHp-=burn;G.foeHp-=burn;if(checkEnd())return}G.maxEss=Math.min(8,G.maxEss+1);G.ess=G.maxEss;
+ G.myLanes.forEach(c=>c&&(c.sick=false));G.foeLanes.forEach(c=>c&&(c.sick=false));
+ drawCard(true);G.phase='player';banner('Your Turn');ledgerEvent();log(`— Turn ${G.turn}: Essence ${G.ess}. Drawn a card. —`);if(G.turn===4)log(`💬 ${G.r.name}: “${pick(['Your chains amuse me.','The wells remember every debt.','Brew faster, keeper.','I can smell your fear. It is… cinnamon.'])}”`);render()}
+const FAST=qs.get('fast')==='1';const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
+async function aiTurn(){let ess=Math.min(8,Math.max(1,G.maxEss+(G.r.diff>=5?2:G.r.diff>=4?1:G.r.diff===1?-1:0)));
+ drawCard(false);
+ let guard=0;
+ while(guard++<8){const playable=G.foeHand.filter(c=>c.cost<=ess).sort((a,b)=>b.cost-a.cost);
+  if(!playable.length)break;const c=playable[0];
+  if(c.spell){if((c.kw==='heal6'||c.kw==='heal10draw')&&G.foeHp>G.r.hp-5){ess-=c.cost;G.foeHand=G.foeHand.filter(x=>x.uid!==c.uid);drawCard(false);continue}
+   ess-=c.cost;const bt=(c.kw==='blast3'||c.kw==='blast6')?(()=>{const n=c.kw==='blast3'?3:6;if(G.myHp<=n)return null;let bi=-1,bv=-1;G.myLanes.forEach((x,i)=>{if(x&&x.curHp<=n&&effAtk(G.myLanes,i)>bv){bv=effAtk(G.myLanes,i);bi=i}});return bi>=0?bi:null})():null;castSpell(c,false,bt);await wait(550);if(checkEnd())return;continue}
+  const empty=[0,1,2].filter(i=>!G.foeLanes[i]);if(!empty.length)break;
+  /* prefer lane chaining same element, else opposite player's weakest */
+  let lane=empty.find(i=>G.foeLanes[i-1]?.el===c.el||G.foeLanes[i+1]?.el===c.el)??empty[ri(empty.length)];
+  G.foeHand=G.foeHand.filter(x=>x.uid!==c.uid);ess-=c.cost;if(lane===2)c.curHp+=1;G.foeLanes[lane]=c;
+  sfx.play();log(`${G.r.name} places ${ELICON[c.el]} <b>${c.name}</b> at the ${WELLS[lane].name}.`);
+  if(c.kw==='surge')drawCard(false);
+  render();await wait(600)}
+ if(G.foeFrozen){G.foeLanes.forEach(c=>c&&(c.frozen=true));G.foeFrozen=false;log('❄️ The rival bench is frozen solid!')}
+ render()}
+$('#endBtn').onclick=endTurn;
+$('#transmuteBtn').onclick=()=>{if(!G||G.res<6||G.phase!=='player'||G.over)return;G.res=0;sfx.chain();sfx.hit();
+ banner('⚗ Transmutation!');log('⚗️ <b>TRANSMUTATION!</b> Golden fire scourges the rival bench for 4; you restore 4 Purity.');
+ G.foeLanes.forEach((t,i)=>{if(t){t.curHp-=4;floatText(`#foeLanes .slot:nth-child(${i+1})`,'-4');if(t.curHp<=0){log(`💥 ${t.name} shatters!`);G.foeLanes[i]=null;G.grave++}}});
+ G.myHp=Math.min(30,G.myHp+4);feat('transmute','First Transmutation unleashed!');render();checkEnd()};
+function ledgerEvent(){const t=G.turn;if(![3,6].includes(t)||G.eventDone[t])return;G.eventDone[t]=1;
+ const ev=t===3?pick(['surge','draw','heal']):pick(['flare','draw','heal']);
+ if(ev==='surge'){G.ess=Math.min(8,G.ess+2);banner('✦ Essence Surge!');log('✦ <b>Ledger Event:</b> Essence Surge — +2 Essence this turn.')}
+ if(ev==='draw'){drawCard(true);drawCard(false);banner('✦ Ink Flood!');log('✦ <b>Ledger Event:</b> Ink Flood — both alchemists draw.')}
+ if(ev==='heal'){G.myHp=Math.min(30,G.myHp+3);G.foeHp=Math.min(G.r.hp,G.foeHp+3);banner('✦ Verdant Mist!');log('✦ <b>Ledger Event:</b> Verdant Mist — both restore 3 Purity.')}
+ if(ev==='flare'){G.myLanes.forEach(c=>c&&(c.curAtk+=1));G.foeLanes.forEach(c=>c&&(c.curAtk+=1));banner('✦ Wells Flare!');log('✦ <b>Ledger Event:</b> Wells Flare — every reagent gains +1 ⚔.')}
+ $('#eventTxt').textContent=t===3?'Turn 6: the wells stir again…':'The ledger rests… for now.';sfx.chain()}
+document.querySelector('#topbar .hero').onclick=()=>{const c=G&&G.hand.find(x=>x.uid===G.sel);if(c&&c.spell){G.hand=G.hand.filter(x=>x.uid!==c.uid);G.ess-=c.cost;G.sel=null;sfx.hit();log(`You cast ${c.name} straight at ${G.r.name}!`);damageHero(false,c.kw==='blast3'?3:6,c.name);render()}};
+document.querySelector('#topbar .hero').title='Click to aim a blast spell here';
+addEventListener('keydown',e=>{if(!G||!$('#battleScr').classList.contains('on'))return;
+ if(e.key>='1'&&e.key<='7'){const c=G.hand[+e.key-1];if(c)selectCard(c)}
+ else if(e.key==='Enter'||e.key.toLowerCase()==='e')endTurn();
+ else if(e.key==='Escape'){G.sel=null;render()}});
+/* ============ screens: map / draft / end / how / codex ============ */
+function overBox(html){$('#overBox').innerHTML=html;show('overScr')}
+function mapScreen(){overBox(`<h2>Choose Your Rival</h2><p>Win to unlock the next alchemist — and draft a new reagent into your deck after every victory. Wins so far: <b>${save.wins}</b></p>
+ <div class="mapNodes">${RIVALS.map((r,i)=>`<div class="node panel ${i<save.unlocked?'done':i>save.unlocked?'lock':''}"><div class="face">${r.face}</div><b>${r.name}</b><small>${'★'.repeat(r.diff)} · Purity ${r.hp}<br>“${r.line}”</small><br><button class="btn" data-rival="${i}" ${i>save.unlocked?'disabled':''}>${i<save.unlocked?'Rematch':'Duel'}</button></div>`).join('')}</div>
+ <button class="btn alt" id="backTitle">← Title</button>`);
+ document.querySelectorAll('[data-rival]').forEach(b=>b.onclick=()=>newBattle(+b.dataset.rival));
+ $('#backTitle').onclick=()=>show('titleScr')}
+function endScreen(won){if(won){sfx.win();for(let i=0;i<36;i++){const d=el('div','confetti',pick(['✦','☀','☽','⚗','✧']));d.style.left=(40+ri(1200))+'px';d.style.top=(-30-ri(120))+'px';d.style.color=pick(['#c9931c','#7c1d16','#14586e','#2f6b2a']);d.style.animationDelay=(ri(90)/100)+'s';$('#stage').appendChild(d);setTimeout(()=>d.remove(),3800)}save.wins++;save.unlocked=Math.max(save.unlocked,Math.min(4,G.rivalIdx+1));persist();
+  const choices=shuffle([...POOL]).slice(0,3);
+  overBox(`<div style="font-size:64px">🏆</div><h2>Transmutation<br>Achieved!</h2>
+   <p>${G.r.name} applauds through the smoke. Your Purity held at <b>${Math.max(0,G.myHp)}</b> on turn ${G.turn}.<br><b>Draft one reagent</b> into your permanent deck:</p>
+   <div id="draftRow">${choices.map(c=>`<div data-draft="${c.id}"></div>`).join('')}</div>
+   <button class="btn alt" id="skipDraft">Skip draft</button>`);
+  choices.forEach(c=>{const d=cardEl(inst(c));d.onclick=()=>{save.deck=save.deck||starterDeck().map(x=>x.id);save.deck.push(c.id);if(save.deck.length>30)save.deck.splice(ri(save.deck.length),1);persist();toast(c.name+' added to your deck!');mapScreen()};
+   document.querySelector(`[data-draft="${c.id}"]`).appendChild(d)});
+  $('#skipDraft').onclick=mapScreen;
+ }else{sfx.lose();overBox(`<div style="font-size:64px">💥</div><h2>Critical<br>Explosion</h2>
+   <p>Your alembic cracks on turn ${G.turn}. ${G.r.name} bows: “${G.r.line}”<br>Tip: chain same-element neighbours, guard the Ember Well lane, and save blast spells for Guards.</p><p><b>Battle ledger:</b> ${G.grave} reagents shattered · Resonance ${G.res}/6 · ${save.wins} career wins</p>
+   <button class="btn" id="retry">↻ Duel Again</button> <button class="btn alt" id="recal">⚗️ Recalibrate: swap 2 deck cards</button> <button class="btn alt" id="toMap">Rival Map</button>`);
+  $('#retry').onclick=()=>newBattle(G.rivalIdx);$('#toMap').onclick=mapScreen;$('#recal').onclick=()=>{save.deck=save.deck||starterDeck().map(x=>x.id);const got=[];for(let i=0;i<2;i++){const c=pick(POOL);save.deck[ri(save.deck.length)]=c.id;got.push(c.name)}persist();toast('Swapped in: '+got.join(' + '));setTimeout(()=>newBattle(G.rivalIdx),900)}}}
+function howScreen(){overBox(`<h2>How to Play</h2><div class="howGrid">
+ <div>🎯 <b>Goal:</b> drain the rival's Alembic Purity (♥) to 0 before yours empties.</div>
+ <div>🧪 <b>Essence:</b> grows each turn. Click a card, then a glowing lane to place it. Spells cast on click.</div>
+ <div>⚔️ <b>Striking:</b> press End Turn — your bench strikes the lane opposite, or the rival if it's empty. Then the rival plays and strikes back.</div>
+ <div>✦ <b>Chains:</b> same-element neighbours glow gold and gain <b>+1 ⚔</b> each. The dotted line proves it.</div>
+ <div>⛲ <b>Wells:</b> Ember lane +1 ⚔ · Tide lane heals its owner · Thorn lane +1 ♥ on landing.</div>
+ <div>🛡️ <b>Keywords:</b> Guard must be struck first · Swift strikes at once · Drain heals · Thorns bites back.</div>
+ <div>⚗️ <b>Resonance:</b> chain placements, chain strikes and shatters charge the meter — at 6/6, <b>Transmute</b> for 4 damage to the whole rival bench and +4 Purity. <b>Ledger Events</b> stir on turns 3 and 6.</div>
+ <div>🏆 <b>Campaign:</b> beat 5 rivals; draft a new card after each win. Your deck persists.</div>
+ <div>⌨️ <b>Keys:</b> <span class="kbd">1–7</span> select · <span class="kbd">E</span>/<span class="kbd">Enter</span> end turn · <span class="kbd">Esc</span> deselect.</div></div>
+ <button class="btn" id="howPlay">▶ Duel</button> <button class="btn alt" id="howBack">← Title</button>`);
+ $('#howPlay').onclick=mapScreen;$('#howBack').onclick=()=>show('titleScr')}
+function codexScreen(){const byEl={};POOL.forEach(c=>{(byEl[c.el]=byEl[c.el]||[]).push(c)});
+ overBox(`<h2>The Codex</h2><p>${POOL.length} original reagents &amp; spells across five elements.</p>
+ <div style="text-align:left;font-size:15.5px;line-height:1.5;max-height:380px;overflow:auto">${Object.entries(byEl).map(([e,cs])=>`<b>${ELICON[e]} ${ELNAME[e]}</b> — ${cs.map(c=>`${c.name} (${c.cost}${c.spell?'':' · '+c.atk+'/'+c.hp})`).join(' · ')}`).join('<br><br>')}</div>
+ <br><button class="btn alt" id="codexBack">← Title</button>`);
+ $('#codexBack').onclick=()=>show('titleScr')}
+$('#playBtn').onclick=()=>{tone(523,.15,'triangle',.12);mapScreen()};
+$('#howBtn').onclick=howScreen;$('#codexBtn').onclick=codexScreen;
+/* title fan */
+[3,18,13,22,8].forEach((id,i)=>{const d=cardEl(inst(POOL[id]));d.style.setProperty('--r',((i-2)*7)+'deg');d.style.setProperty('--y',(Math.abs(i-2)*14)+'px');d.onclick=mapScreen;$('#titleCards').appendChild(d)});
+/* ============ screenshot / test hooks (deterministic) ============ */
+window.__game={get G(){return G},newBattle,endTurn,selectCard,placeAt,castSpell,render,POOL,RIVALS,save};
+const shot=qs.get('shot');
+if(shot==='battle'||shot==='draft'||shot==='victory'||shot==='defeat'){
+ newBattle(2);
+ /* staged, honest mid-game board for the cover shot */
+ G.myLanes=[inst(POOL[1]),inst(POOL[6]),inst(POOL[12])];G.myLanes.forEach(c=>c.sick=false);
+ G.myLanes[1]=inst(POOL[7]); /* tide pair chain with serpent? set below */
+ G.myLanes=[inst(POOL[6]),inst(POOL[7]),inst(POOL[12])];G.myLanes.forEach(c=>c.sick=false);
+ G.foeLanes=[inst(POOL[0]),null,inst(POOL[2])];G.foeLanes.forEach(c=>c&&(c.sick=false));
+ G.hand=[inst(POOL[21]),inst(POOL[24]),inst(POOL[3]),inst(POOL[27]),inst(POOL[18])];
+ G.foeHand=[inst(POOL[0]),inst(POOL[1]),inst(POOL[2]),inst(POOL[3])];
+ G.myHp=23;G.foeHp=18;G.turn=5;G.maxEss=6;G.ess=4;G.sel=G.hand[0].uid;G.res=5;G.grave=3;G.eventDone={3:1};
+ log('✦ <b>Chain!</b> Tide Serpent + Mist Duelist glow gold: +1 ⚔ each.');
+ log('Madame Kiln placed 🔥 Kiln Golem at the Thorn Well.');
+ render();
+ if(shot==='draft'||shot==='victory'){G.foeHp=0;G.over=true;endScreen(true)}
+ if(shot==='defeat'){G.myHp=0;G.over=true;endScreen(false)}
+}
+if(shot==='map')mapScreen(); if(shot==='how')howScreen();
+</script>
+</body></html>
